@@ -1,0 +1,33 @@
+Do phu chuyen trang thai: T1:31 T2:4 T3:51 T4:9 T5:10 T6:31 T7:6 T8:13 T9:10 T10:5 T11:2 T12:74 T13:25 T14:1 T15:9 T16:6 T17:3 T18:1 T19:1 T20:4 T21:11 T22:4
+KET QUA: 479/479 kiem tra dat, 29 kich ban, phu 22/22 chuyen
+=== Test ngau nhien + mat dien ===
+Phan 1: 2000000 buoc ngau nhien, 51979 lan nha hang, 208507 to tra ra, 0 lan chay o rong
+Phan 2: 1000000 buoc, 15713 lan mat dien, khach khong mat dong nao; may chiu thiet 59440k (trung binh 3.8k/lan mat dien, luon nghieng ve khach)
+Phan 3: vet can mat dien
+  mua co tien thoi       9 lan ghi x 6 kieu ghi do = 54 truong hop mat dien
+  huy hoan tien          10 lan ghi x 6 kieu ghi do = 60 truong hop mat dien
+  ket dong co            8 lan ghi x 6 kieu ghi do = 48 truong hop mat dien
+  ban don vi cuoi        7 lan ghi x 6 kieu ghi do = 42 truong hop mat dien
+KET QUA: 26002653/26002653 kiem tra dat
+=== Mutation test: cai 20 loi vao vm_core.c ===
+  M01 Bo kiem tra o HET khi chon                BI BAT
+  M02 Bo kiem tra o LOI khi chon                BI BAT
+  M03 Chap nhan thieu 10k                       BI BAT
+  M04 Bo luat R (du to 10k de hoan)             BI BAT
+  M05 Tran so du 200k thay vi 100k              BI BAT
+  M06 Khong tru hang khi ban                    BI BAT
+  M07 Ket dong co nhung khong khoa o            BI BAT
+  M08 Ket dong co van tru hang                  BI BAT
+  M09 Khong ghi pha VEND truoc dong co          BI BAT
+  M10 Phuc hoi VEND khong khoa o                BI BAT
+  M11 Phuc hoi: khong hoan so du                BI BAT
+  M12 Khong kiem CRC                            BI BAT
+  M13 Chon ban luu cu hon                       BI BAT
+  M14 Hong ca hai ban van tin ton kho           BI BAT
+  M15 Quen cong tong tien da tra                BI BAT
+  M16 Hoan tien chia sai menh gia               BI BAT
+  M17 Moi PIN deu dung                          BI BAT
+  M18 Het ca 9 o van phuc vu                    BI BAT
+  M19 Cua mo van nhan tien                      BI BAT
+  M20 60 s khong hoan tien                      BI BAT
+KET QUA: 20/20 loi bi phat hien

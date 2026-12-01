@@ -1,0 +1,98 @@
+/*
+ * app.overlay - Devicetree overlay cho kit BKIT ARM4 (STM32F407ZGT6)
+ *
+ * Board gốc: stm32f4_disco (cùng chip STM32F407, thạch anh 8 MHz, 168 MHz).
+ * File này sửa board gốc cho đúng phần cứng BKIT ARM4 (Quick Start Guide).
+ */
+
+/ {
+	model = "BKIT ARM4 (STM32F407ZGT6) - May ban nuoc";
+
+	/* USART1 (PA9/PA10 -> cổng RS232) làm console */
+	chosen {
+		zephyr,console = &usart1;
+		zephyr,shell-uart = &usart1;
+	};
+
+	/* Mục 5.1: LED3 PE4, Output Y0 PE5, Output Y1 PE6 */
+	leds {
+		debug_led: led_debug {
+			gpios = <&gpioe 4 GPIO_ACTIVE_HIGH>;
+			label = "LED3 (PE4) nhip tim";
+		};
+		output_y0: output_y0 {
+			gpios = <&gpioe 5 GPIO_ACTIVE_HIGH>;
+			label = "Y0 (PE5) dong co nha hang";
+		};
+		output_y1: output_y1 {
+			gpios = <&gpioe 6 GPIO_ACTIVE_HIGH>;
+			label = "Y1 (PE6) bo nha tien";
+		};
+		/* LED của board Discovery nằm trên PD12..PD15 (PD14/PD15 là dữ liệu LCD) */
+		/delete-node/ led_3;
+		/delete-node/ led_4;
+		/delete-node/ led_5;
+		/delete-node/ led_6;
+	};
+
+	aliases {
+		led0 = &debug_led;
+		led1 = &output_y0;
+		led2 = &output_y1;
+		/delete-property/ led3;
+		/delete-property/ sw0;
+	};
+
+	zephyr,user {
+		/* Mục 5.2: ma trận phím + LED đồng hồ dùng chung SPI1 */
+		btn-load-gpios = <&gpiod 3 GPIO_ACTIVE_HIGH>;
+		ld-latch-gpios = <&gpiog 6 GPIO_ACTIVE_HIGH>;
+		/* Mục 5.5: còi PF8 */
+		buzzer-gpios = <&gpiof 8 GPIO_ACTIVE_HIGH>;
+		/* Mục 5.1: X0 = cảm biến rơi hàng, X1 = công tắc cửa (CONFIG_VM_SENSOR_INPUTS) */
+		drop-gpios = <&gpioa 6 GPIO_ACTIVE_LOW>;
+		door-gpios = <&gpioa 7 GPIO_ACTIVE_LOW>;
+	};
+};
+
+/delete-node/ &{/gpio_keys};
+/delete-node/ &{/pwmleds};
+
+&usart1 {
+	pinctrl-0 = <&usart1_tx_pa9 &usart1_rx_pa10>;
+	pinctrl-names = "default";
+	current-speed = <115200>;
+	status = "okay";
+};
+
+/* SPI1: PB3 SCK, PB4 MISO, PB5 MOSI (phím + LED đồng hồ) */
+&spi1 {
+	pinctrl-0 = <&spi1_sck_pb3 &spi1_miso_pb4 &spi1_mosi_pb5>;
+	pinctrl-names = "default";
+	/delete-property/ cs-gpios;
+	status = "okay";
+};
+
+/* I2C1: PB6 SCL, PB7 SDA -> EEPROM AT24C512 (0x50) + RTC DS3231 (0x68) */
+/delete-node/ &audio_codec;   /* codec của Discovery, chân reset PD4 = LCD RD */
+&i2c1 {
+	pinctrl-0 = <&i2c1_scl_pb6 &i2c1_sda_pb7>;
+	pinctrl-names = "default";
+	clock-frequency = <I2C_BITRATE_STANDARD>;
+	status = "okay";
+};
+
+/* Watchdog độc lập: firmware treo quá 3 s thì tự khởi động lại */
+&iwdg {
+	status = "okay";
+};
+
+/* Tắt ngoại vi của Discovery có chân trùng phần cứng BKIT */
+&usart2 { status = "disabled"; };     /* PA2/PA3 = ESP8266 */
+&can1 { status = "disabled"; };       /* PD0/PD1 = dữ liệu LCD */
+&can2 { status = "disabled"; };       /* PB5 = MOSI */
+&i2s3 { status = "disabled"; };       /* PC10/PC12 */
+&adc1 { status = "disabled"; };       /* PA6 = X0 */
+&timers2 { status = "disabled"; };
+&timers4 { status = "disabled"; };    /* PD12..15 */
+&usbotg_fs { status = "disabled"; };

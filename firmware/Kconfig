@@ -1,0 +1,72 @@
+# Thông số cấu hình của BTL máy bán nước. Đổi giá trị trong prj.conf
+# hoặc khi build: west build ... -- -DCONFIG_VM_LCD=n
+
+mainmenu "BTL May ban nuoc - BKIT ARM4"
+
+menu "May ban nuoc"
+
+config VM_LCD
+	bool "Dung LCD 240x320 (FSMC) tren kit"
+	default y
+
+config VM_LCD_FORCE
+	bool "Van ve len LCD du doc ID that bai"
+	help
+	  Mot so LCD khong cho doc ID. Bat muc nay neu man hinh co nhung log bao
+	  ID 0x0000 / 0xFFFF.
+
+config VM_LCD_MADCTL
+	hex "Gia tri lenh 0x36 (huong quet, thu tu mau)"
+	default 0x48
+	help
+	  ILI9341 doc: 0x48. ST7789: 0x00. Neu do/xanh bi dao, doi bit 3 (0x08).
+
+config VM_LCD_INVERT
+	bool "Dao mau (lenh 0x21) - can cho nhieu tam ST7789"
+
+config VM_LED7
+	bool "Hien so du tren LED dong ho 4 so (74HC595 + LD_LATCH PG6)"
+	default y
+
+config VM_LED7_SEG_ACTIVE_LOW
+	bool "Doan LED tich cuc muc thap"
+	default y
+
+config VM_LED7_DIG_ACTIVE_LOW
+	bool "Chon chu so tich cuc muc thap"
+
+config VM_LED7_SEG_FIRST
+	bool "Gui byte doan truoc byte chon chu so"
+	default y
+
+config VM_BUZZER
+	bool "Dung coi PF8"
+	default y
+
+config VM_SENSOR_INPUTS
+	bool "Dung X0 (cam bien roi hang) va X1 (cong tac cua) that"
+	help
+	  Tat (mac dinh): roi hang duoc gia lap sau VM_SIM_DROP_MS, cua bao tri
+	  dieu khien bang phim o / l tren Serial Monitor.
+
+config VM_SIM_DROP_MS
+	int "Gia lap: thoi gian tu luc chay dong co den luc hang roi (ms)"
+	default 800
+
+config VM_SIM_NOTE_MS
+	int "Gia lap: thoi gian nha mot to 10k (ms)"
+	default 300
+
+config VM_EEPROM_I2C_ADDR
+	hex "Dia chi I2C cua AT24C512"
+	default 0x50
+
+config VM_DEMO_AT_BOOT
+	bool "Tu chay kich ban demo khi khoi dong"
+
+config VM_SELFTEST_AT_BOOT
+	bool "Tu chay tu kiem tra (phim t) khi khoi dong"
+
+endmenu
+
+source "Kconfig.zephyr"

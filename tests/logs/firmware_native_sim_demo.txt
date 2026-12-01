@@ -1,0 +1,191 @@
+*** Booting Zephyr OS build v4.4.0 ***
+
+
+==== MAY BAN NUOC TU DONG - BTL CO3053 - BKIT ARM4 + Zephyr ====
+[     0.000] Khoi dong: IDLE | Khoi dong lai: EEPROM moi -> nap mac dinh
+[     0.000] EEPROM KHONG CO -> luu trong RAM, RTC khong co, LCD khong co, phim kit ok
+[     0.000] ==== BANG PHIM ====
+[     0.000]  Kit 4x4:  [1][2][3][+10k]   [4][5][6][+20k]   [7][8][9][+50k]
+[     0.000]            [ADMIN giu 2s][OK][HUY/hoan tien][BACK]
+[     0.000]  PC: 1-9 chon o | a/b/c = dua 10k/20k/50k | x = tien la | k = OK
+[     0.000]      h = HUY | q = BACK | m = ADMIN | o/l = mo/dong cua bao tri
+[     0.000]      j = lan nha hang ke tiep bi ket | n = lan nha tien ke tiep bi ket
+[     0.000]      i = trang thai | g = nhat ky | t = tu kiem tra | d = kich ban demo | ? = bang nay
+[     0.000]  Bao tri: PIN mac dinh 1234. Menu: 1 nap hang 2 gia 3 ket 4 to 10k 5 thong ke
+[     0.000]           6 nhat ky 7 thu dong co 8 doi PIN 9 xoa loi
+[     0.000]   tu kiem tra: 12/12 muc dat
+[     0.000] TU KIEM TRA: DAT (0 loi)
+[     0.000] Chay kich ban demo...
+[     0.000] ---- DEMO 1) Mua o 5 (30k), dua 20k + 50k -> thoi 40k
+[     0.060]   [LED dong ho] "   0"
+[     0.510] COIN        20 (kich ban) | IDLE       -> CREDIT     T3  | so du  20k | Da nhan 20k. So du: 20k
+[     0.540]   [LED dong ho] "  20"
+[     1.320] COIN        50 (kich ban) | CREDIT     -> CREDIT     T3  | so du  70k | Da nhan 50k. So du: 70k
+[     1.320]   [LED dong ho] "  70"
+[     2.130]   [Y0 dong co] BAT
+[     2.130] NUM          5 (kich ban) | CREDIT     -> VENDING    T6  | so du  70k | Dang nha san pham o 5...
+[     2.940]   [Y0 dong co] tat
+[     2.940]   [Y1 nha to 10k]
+[     2.940] DROP_OK      0 (gia lap ) | VENDING    -> PAYOUT     T7  | so du   0k | Cam on! Nhan san pham o 5, tien thoi 40k
+[     2.940]   [LED dong ho] "- 40"
+[     3.250]   [Y1 nha to 10k]
+[     3.250] NOTE_OUT     0 (gia lap ) | PAYOUT     -> PAYOUT     T12 | so du   0k | da tra 1 to 10k, con 30k
+[     3.300]   [LED dong ho] "- 30"
+[     3.560]   [Y1 nha to 10k]
+[     3.560] NOTE_OUT     0 (gia lap ) | PAYOUT     -> PAYOUT     T12 | so du   0k | da tra 1 to 10k, con 20k
+[     3.600]   [LED dong ho] "- 20"
+[     3.870]   [Y1 nha to 10k]
+[     3.870] NOTE_OUT     0 (gia lap ) | PAYOUT     -> PAYOUT     T12 | so du   0k | da tra 1 to 10k, con 10k
+[     3.900]   [LED dong ho] "- 10"
+[     4.180] NOTE_OUT     0 (gia lap ) | PAYOUT     -> IDLE       T13 | so du   0k | da tra 1 to 10k, con 0k
+[     4.200]   [LED dong ho] "   0"
+[     6.640] ---- DEMO 2) Chon o 9 khi chua dua tien -> bao thieu
+[     6.950] NUM          9 (kich ban) | IDLE       -> IDLE       T5  | so du   0k | O 9: con thieu 50k
+[     8.460] ---- DEMO 3) Dua 30k (tien la) -> tra lai
+[     8.770]   -> tra lai to 30k
+[     8.770] COIN        30 (kich ban) | IDLE       -> IDLE       T4  | so du   0k | Tien khong hop le - da tra lai
+[    10.280] ---- DEMO 4) Ket dong co o 3 -> khong tru hang, hoan tien, khoa o
+[    10.590] COIN        20 (kich ban) | IDLE       -> CREDIT     T3  | so du  20k | Da nhan 20k. So du: 20k
+[    10.620]   [LED dong ho] "  20"
+[    11.400]   [Y0 dong co] BAT
+[    11.400]   (gia lap: o 3 bi ket, khong co hang roi)
+[    11.400] NUM          3 (kich ban) | CREDIT     -> VENDING    T6  | so du  20k | Dang nha san pham o 3...
+[    14.400]   [Y0 dong co] tat
+[    14.400]   [Y1 nha to 10k]
+[    14.400] TIMEOUT      1 (timer   ) | VENDING    -> PAYOUT     T9  | so du   0k | O 3 bi ket - hoan lai 20k
+[    14.400]   [LED dong ho] "- 20"
+[    14.710]   [Y1 nha to 10k]
+[    14.710] NOTE_OUT     0 (gia lap ) | PAYOUT     -> PAYOUT     T12 | so du   0k | da tra 1 to 10k, con 10k
+[    14.760]   [LED dong ho] "- 10"
+[    15.020] NOTE_OUT     0 (gia lap ) | PAYOUT     -> IDLE       T13 | so du   0k | da tra 1 to 10k, con 0k
+[    15.060]   [LED dong ho] "   0"
+[    17.410] ---- DEMO 5) Chon o 3 dang loi -> bao loi, giu so du; HUY -> hoan
+[    17.720] COIN        10 (kich ban) | IDLE       -> CREDIT     T3  | so du  10k | Da nhan 10k. So du: 10k
+[    17.760]   [LED dong ho] "  10"
+[    18.530] NUM          3 (kich ban) | CREDIT     -> CREDIT     T5  | so du  10k | O 3 dang loi - chon o khac
+[    20.040]   [Y1 nha to 10k]
+[    20.040] CANCEL       0 (kich ban) | CREDIT     -> PAYOUT     T10 | so du   0k | Hoan lai 10k
+[    20.040]   [LED dong ho] "- 10"
+[    20.350] NOTE_OUT     0 (gia lap ) | PAYOUT     -> IDLE       T13 | so du   0k | da tra 1 to 10k, con 0k
+[    20.400]   [LED dong ho] "   0"
+[    22.050] ---- DEMO 6) Vao bao tri: PIN 1234, menu 1 nap lai o 3 (mo khoa o)
+[    22.360] ADMIN        0 (kich ban) | IDLE       -> ADMIN_PIN  T15 | so du   0k | BAO TRI - nhap PIN: 
+[    22.380]   [LED dong ho] "P   "
+[    23.370] NUM          1 (kich ban) | ADMIN_PIN  -> ADMIN_PIN      | so du   0k | BAO TRI - nhap PIN: *
+[    23.400]   [LED dong ho] "P-  "
+[    23.680] NUM          2 (kich ban) | ADMIN_PIN  -> ADMIN_PIN      | so du   0k | BAO TRI - nhap PIN: **
+[    23.700]   [LED dong ho] "P-- "
+[    23.990] NUM          3 (kich ban) | ADMIN_PIN  -> ADMIN_PIN      | so du   0k | BAO TRI - nhap PIN: ***
+[    24.000]   [LED dong ho] "P---"
+[    24.300] NUM          4 (kich ban) | ADMIN_PIN  -> ADMIN_PIN      | so du   0k | BAO TRI - nhap PIN: ****
+[    24.610] OK           0 (kich ban) | ADMIN_PIN  -> ADMIN      T16 | so du   0k | MENU: 1 Nap hang 2 Gia 3 Ket 4 Tien thoi 5 Thong ke
+[    24.660]   [LED dong ho] "A  0"
+[    25.820] NUM          1 (kich ban) | ADMIN      -> ADMIN          | so du   0k | NAP HANG: chon o (1-9) de nap day, OK = nap day ca 
+[    25.860]   [LED dong ho] "A  1"
+[    26.830] NUM          3 (kich ban) | ADMIN      -> ADMIN      T21 | so du   0k | Da thuc hien muc 1 (3)
+[    28.040] BACK         0 (kich ban) | ADMIN      -> ADMIN          | so du   0k | MENU: 1 Nap hang 2 Gia 3 Ket 4 Tien thoi 5 Thong ke
+[    28.080]   [LED dong ho] "A  0"
+[    28.850] BACK         0 (kich ban) | ADMIN      -> IDLE       T22 | so du   0k | Moi dua tien (10k/20k/50k) va chon o 1-9
+[    28.860]   [LED dong ho] "   0"
+[    30.360] ---- DEMO 7) Mua lai o 3 sau khi nap
+[    30.670] COIN        20 (kich ban) | IDLE       -> CREDIT     T3  | so du  20k | Da nhan 20k. So du: 20k
+[    30.720]   [LED dong ho] "  20"
+[    31.480]   [Y0 dong co] BAT
+[    31.480] NUM          3 (kich ban) | CREDIT     -> VENDING    T6  | so du  20k | Dang nha san pham o 3...
+[    32.290]   [Y0 dong co] tat
+[    32.290] DROP_OK      0 (gia lap ) | VENDING    -> IDLE       T8  | so du   0k | Cam on! Nhan san pham o 3
+[    32.340]   [LED dong ho] "   0"
+[    33.990] ---- DEMO 8) Ban het 10 chai o 9 (50k): dem nguoc tren man hinh
+[    34.300] COIN        50 (kich ban) | IDLE       -> CREDIT     T3  | so du  50k | Da nhan 50k. So du: 50k
+[    34.320]   [LED dong ho] "  50"
+[    34.710]   [Y0 dong co] BAT
+[    34.710] NUM          9 (kich ban) | CREDIT     -> VENDING    T6  | so du  50k | Dang nha san pham o 9...
+[    35.520]   [Y0 dong co] tat
+[    35.520] DROP_OK      0 (gia lap ) | VENDING    -> IDLE       T8  | so du   0k | Cam on! Nhan san pham o 9
+[    35.520]   [LED dong ho] "   0"
+[    36.020] COIN        50 (kich ban) | IDLE       -> CREDIT     T3  | so du  50k | Da nhan 50k. So du: 50k
+[    36.060]   [LED dong ho] "  50"
+[    36.430]   [Y0 dong co] BAT
+[    36.430] NUM          9 (kich ban) | CREDIT     -> VENDING    T6  | so du  50k | Dang nha san pham o 9...
+[    37.240]   [Y0 dong co] tat
+[    37.240] DROP_OK      0 (gia lap ) | VENDING    -> IDLE       T8  | so du   0k | Cam on! Nhan san pham o 9
+[    37.260]   [LED dong ho] "   0"
+[    37.740] COIN        50 (kich ban) | IDLE       -> CREDIT     T3  | so du  50k | Da nhan 50k. So du: 50k
+[    37.740]   [LED dong ho] "  50"
+[    38.150]   [Y0 dong co] BAT
+[    38.150] NUM          9 (kich ban) | CREDIT     -> VENDING    T6  | so du  50k | Dang nha san pham o 9...
+[    38.960]   [Y0 dong co] tat
+[    38.960] DROP_OK      0 (gia lap ) | VENDING    -> IDLE       T8  | so du   0k | Cam on! Nhan san pham o 9
+[    39.000]   [LED dong ho] "   0"
+[    39.460] COIN        50 (kich ban) | IDLE       -> CREDIT     T3  | so du  50k | Da nhan 50k. So du: 50k
+[    39.480]   [LED dong ho] "  50"
+[    39.870]   [Y0 dong co] BAT
+[    39.870] NUM          9 (kich ban) | CREDIT     -> VENDING    T6  | so du  50k | Dang nha san pham o 9...
+[    40.680]   [Y0 dong co] tat
+[    40.680] DROP_OK      0 (gia lap ) | VENDING    -> IDLE       T8  | so du   0k | Cam on! Nhan san pham o 9
+[    40.680]   [LED dong ho] "   0"
+[    41.180] COIN        50 (kich ban) | IDLE       -> CREDIT     T3  | so du  50k | Da nhan 50k. So du: 50k
+[    41.220]   [LED dong ho] "  50"
+[    41.590]   [Y0 dong co] BAT
+[    41.590] NUM          9 (kich ban) | CREDIT     -> VENDING    T6  | so du  50k | Dang nha san pham o 9...
+[    42.400]   [Y0 dong co] tat
+[    42.400] DROP_OK      0 (gia lap ) | VENDING    -> IDLE       T8  | so du   0k | Cam on! Nhan san pham o 9
+[    42.420]   [LED dong ho] "   0"
+[    42.900] COIN        50 (kich ban) | IDLE       -> CREDIT     T3  | so du  50k | Da nhan 50k. So du: 50k
+[    42.900]   [LED dong ho] "  50"
+[    43.310]   [Y0 dong co] BAT
+[    43.310] NUM          9 (kich ban) | CREDIT     -> VENDING    T6  | so du  50k | Dang nha san pham o 9...
+[    44.120]   [Y0 dong co] tat
+[    44.120] DROP_OK      0 (gia lap ) | VENDING    -> IDLE       T8  | so du   0k | Cam on! Nhan san pham o 9
+[    44.160]   [LED dong ho] "   0"
+[    44.620] COIN        50 (kich ban) | IDLE       -> CREDIT     T3  | so du  50k | Da nhan 50k. So du: 50k
+[    44.640]   [LED dong ho] "  50"
+[    45.030]   [Y0 dong co] BAT
+[    45.030] NUM          9 (kich ban) | CREDIT     -> VENDING    T6  | so du  50k | Dang nha san pham o 9...
+[    45.840]   [Y0 dong co] tat
+[    45.840] DROP_OK      0 (gia lap ) | VENDING    -> IDLE       T8  | so du   0k | Cam on! Nhan san pham o 9
+[    45.840]   [LED dong ho] "   0"
+[    46.340] COIN        50 (kich ban) | IDLE       -> CREDIT     T3  | so du  50k | Da nhan 50k. So du: 50k
+[    46.380]   [LED dong ho] "  50"
+[    46.750]   [Y0 dong co] BAT
+[    46.750] NUM          9 (kich ban) | CREDIT     -> VENDING    T6  | so du  50k | Dang nha san pham o 9...
+[    47.560]   [Y0 dong co] tat
+[    47.560] DROP_OK      0 (gia lap ) | VENDING    -> IDLE       T8  | so du   0k | Cam on! Nhan san pham o 9
+[    47.580]   [LED dong ho] "   0"
+[    48.060] COIN        50 (kich ban) | IDLE       -> CREDIT     T3  | so du  50k | Da nhan 50k. So du: 50k
+[    48.060]   [LED dong ho] "  50"
+[    48.470]   [Y0 dong co] BAT
+[    48.470] NUM          9 (kich ban) | CREDIT     -> VENDING    T6  | so du  50k | Dang nha san pham o 9...
+[    49.280]   [Y0 dong co] tat
+[    49.280] DROP_OK      0 (gia lap ) | VENDING    -> IDLE       T8  | so du   0k | Cam on! Nhan san pham o 9
+[    49.320]   [LED dong ho] "   0"
+[    49.780] COIN        50 (kich ban) | IDLE       -> CREDIT     T3  | so du  50k | Da nhan 50k. So du: 50k
+[    49.800]   [LED dong ho] "  50"
+[    50.190]   [Y0 dong co] BAT
+[    50.190] NUM          9 (kich ban) | CREDIT     -> VENDING    T6  | so du  50k | Dang nha san pham o 9...
+[    51.000]   [Y0 dong co] tat
+[    51.000] DROP_OK      0 (gia lap ) | VENDING    -> IDLE       T8  | so du   0k | Cam on! Nhan san pham o 9
+[    51.000]   [LED dong ho] "   0"
+[    51.500] ---- DEMO 9) Dua 50k, chon o 9 da HET -> khong nha, giu so du; chon o 8 (40k)
+[    51.810] COIN        50 (kich ban) | IDLE       -> CREDIT     T3  | so du  50k | Da nhan 50k. So du: 50k
+[    51.840]   [LED dong ho] "  50"
+[    52.620] NUM          9 (kich ban) | CREDIT     -> CREDIT     T5  | so du  50k | O 9 da HET - chon o khac
+[    54.630]   [Y0 dong co] BAT
+[    54.630] NUM          8 (kich ban) | CREDIT     -> VENDING    T6  | so du  50k | Dang nha san pham o 8...
+[    55.440]   [Y0 dong co] tat
+[    55.440]   [Y1 nha to 10k]
+[    55.440] DROP_OK      0 (gia lap ) | VENDING    -> PAYOUT     T7  | so du   0k | Cam on! Nhan san pham o 8, tien thoi 10k
+[    55.440]   [LED dong ho] "- 10"
+[    55.750] NOTE_OUT     0 (gia lap ) | PAYOUT     -> IDLE       T13 | so du   0k | da tra 1 to 10k, con 0k
+[    55.800]   [LED dong ho] "   0"
+[    57.640] ---- DEMO Het kich ban demo. Thu: dua tien roi nhan Reset luc dang nha hang.
+[    57.640] ==== TRANG THAI: IDLE ====
+[    57.640]  [o1 10k con 10    ] [o2 10k con 10    ] [o3 20k con  9    ]
+[    57.640]  [o4 20k con 10    ] [o5 30k con  9    ] [o6 30k con 10    ]
+[    57.640]  [o7 40k con 10    ] [o8 40k con  9    ] [o9 50k con  0 HET]
+[    57.640]  so du 0k | no khach 0 to | hop thoi 13 to | ket 20k x3, 50k x12
+[    57.640]  tong nhan 670k = ban 590k + tra 80k + so du 0k + no 0k
+[    57.640]  bat bien: dung | EEPROM: RAM (khong luu) (seq 55, loi ghi 0) | RTC: khong co | LCD: khong (ID 0000)
+[    57.640]  do phu 15/22 chuyen: T1:1 T2:0 T3:16 T4:1 T5:3 T6:14 T7:2 T8:11 T9:1 T10:1 T11:0
+[    57.640]                      T12:4 T13:4 T14:0 T15:1 T16:1 T17:0 T18:0 T19:0 T20:0 T21:1 T22:1
+
