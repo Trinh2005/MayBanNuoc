@@ -132,6 +132,7 @@ typedef enum {
 	MSG_ADMIN,          /* a = mục menu đang mở (0 = menu chính), b = phụ */
 	MSG_ADMIN_DONE,     /* a = mục vừa thực hiện, b = tham số */
 	MSG_PAY_JAM,        /* kẹt bộ nhả tiền */
+	MSG_CHANGE,         /* khách nhấn OK lấy tiền thối: b = số tiền (k) */
 	MSG__COUNT
 } vm_msg_t;
 

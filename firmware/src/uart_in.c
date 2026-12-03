@@ -40,6 +40,8 @@ void app_key_char(char c, enum app_src src)
 	case 'g': app_cmd(CMD_LOG_DUMP, 0); break;
 	case 't': app_cmd(CMD_SELFTEST, 0); break;
 	case 'd': app_cmd(CMD_DEMO, 0); break;
+	case 'p': app_cmd(CMD_KEY_CAL, 0); break;
+	case 'z': app_cmd(CMD_FACTORY, 0); break;      /* xoá dữ liệu (gõ 2 lần) */      /* dò phím trên kit */
 	case '?': app_cmd(CMD_HELP, 0); break;
 	default:
 		if (c > ' ' && c <= '~') {   /* bỏ qua Enter, khoảng trắng */

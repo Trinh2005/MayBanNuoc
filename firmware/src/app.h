@@ -31,6 +31,9 @@ enum app_cmd {
 	CMD_JAM_PAY,      /* lần nhả tiền kế tiếp bị kẹt */
 	CMD_LOG_DUMP,     /* in nhật ký giao dịch */
 	CMD_BAD_KEY,
+	CMD_KEY_CAL,      /* bắt đầu / huỷ dò phím trên kit */
+	CMD_KEYMAP_SAVE,  /* lưu bản đồ phím vừa dò vào EEPROM */
+	CMD_FACTORY,      /* 'z' hai lần: xoá dữ liệu máy, khởi động lại */
 };
 int app_cmd(uint8_t cmd, uint8_t arg);
 
@@ -70,6 +73,10 @@ int  audit_get(int idx_from_newest, struct audit *a);   /* 0 = mới nhất */
 
 /* ---------------------------------------------------------------- phần cứng */
 int  keypad_init(void);
+void keypad_cal_start(void);           /* dò thứ tự 16 phím (gọi lần nữa = huỷ) */
+bool keypad_cal_busy(void);
+int  keypad_map_save(void);            /* chỉ gọi từ thread FSM */
+const char *keypad_map_source(void);
 void led7_set_text(const char *s4);    /* 4 ký tự: 0-9, '-', ' ', 'P', 'E', 'A' ... */
 
 int  eeprom_init(void);
@@ -81,6 +88,7 @@ bool rtc_now(uint32_t *sec_of_day, uint8_t *hh, uint8_t *mm, uint8_t *ss);
 
 void buzzer_init(void);
 void buzzer_beep(bool ok);
+void buzzer_click(void);
 
 int  outputs_init(void);
 void out_motor(bool on);   /* Y0 */

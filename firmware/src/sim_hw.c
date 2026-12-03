@@ -13,11 +13,15 @@
 #include "app.h"
 
 const char *const keypad_label[16] = {
-	"1", "2", "3", "+10k", "4", "5", "6", "+20k", "7", "8", "9", "+50k",
-	"ADMIN", "OK", "HUY", "BACK",
+	"1", "2", "3", "UP=+10k", "4", "5", "6", "DOWN=+20k", "7", "8", "9", "RIGHT=+50k",
+	"E=OK", "0=ADMIN", "B=BACK", "LEFT=HUY",
 };
 
 int keypad_init(void) { return 0; }
+void keypad_cal_start(void) { log_line("Do phim: chi co tren kit"); }
+bool keypad_cal_busy(void) { return false; }
+int keypad_map_save(void) { return 0; }
+const char *keypad_map_source(void) { return "gia lap"; }
 
 void led7_set_text(const char *s)
 {

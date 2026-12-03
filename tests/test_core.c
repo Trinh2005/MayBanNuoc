@@ -84,6 +84,9 @@ static int buy(int s, const int *coins)
 		return -1;
 	}
 	DROP();
+	if (vm.state == ST_CREDIT) {
+		KEYOK();        /* mua xong: nhấn OK lấy tiền thối */
+	}
 	return pay_all();
 }
 
@@ -197,6 +200,33 @@ TEST(t09_buy_with_change)
 	CHECK(vm.rec.total_paid == 40, "da tra 40");
 }
 
+TEST(t09b_buy_many_then_change)
+{
+	boot_fresh();
+	COIN(50);
+	SEL(1);                 /* 10k */
+	DROP();
+	CHECK(vm.state == ST_CREDIT && vm.rec.credit == 40, "mua xong: giu so du 40k, chua thoi");
+	CHECK(!has_act(&out, ACT_PAY_NOTE, -1), "khong tu thoi sau khi mua");
+	CHECK(has_act(&out, ACT_TIMER_START, TMR_IDLE), "dem lai 60 s");
+	SEL(3);                 /* 20k */
+	CHECK(vm.state == ST_VENDING, "mua mon thu hai bang so du");
+	DROP();
+	CHECK(vm.state == ST_CREDIT && vm.rec.credit == 20, "con 20k");
+	COIN(10);
+	CHECK(vm.rec.credit == 30, "dua them tien duoc");
+	KEYOK();                /* E = lay tien thoi */
+	CHECK(vm.state == ST_PAYOUT && vm.rec.pending == 3 && out.msg == MSG_CHANGE, "OK: thoi 30k");
+	CHECK(pay_all() == 3 && vm.state == ST_IDLE, "thoi xong");
+	CHECK(vm.rec.stock[0] == 9 && vm.rec.stock[2] == 9 && vm.rec.total_sold == 30, "ban 2 mon");
+	COIN(20);
+	SEL(1);
+	DROP();
+	TMO(TMR_IDLE);          /* bỏ đi không lấy tiền: 60 s sau tự thối */
+	CHECK(vm.state == ST_PAYOUT && vm.rec.pending == 1, "het 60 s tu thoi");
+	pay_all();
+}
+
 /* ============================================================== hết hàng */
 TEST(t10_sold_out_keeps_credit)
 {
@@ -215,6 +245,7 @@ TEST(t10_sold_out_keeps_credit)
 	SEL(1);
 	CHECK(vm.state == ST_VENDING, "chon o khac duoc");
 	DROP();
+	KEYOK();
 	pay_all();
 	CHECK(vm.state == ST_IDLE && vm.rec.stock[0] == 9, "mua o 1");
 }
@@ -468,6 +499,7 @@ TEST(t24_recover_payout)
 	COIN(50);
 	SEL(1);
 	DROP();
+	KEYOK();
 	NOTE();
 	reboot();
 	CHECK(vm.state == ST_PAYOUT && vm.rec.pending == 3, "tra tiep 3 to");
@@ -498,7 +530,18 @@ TEST(t26_one_copy_torn)
 	pay_all();  /* ghi lần 4, 5 */
 	memset(&ee.mem[(vm.rec.seq & 1) ? VM_REC_ADDR_B : VM_REC_ADDR_A], 0x00, 20);
 	reboot();
-	CHECK(vm.rec.seq == 4, "dung ban con lai (seq 4)");
+	CHECK(vm.rec.seq == 5, "dung ban con lai (seq 4) roi ghi lai ngay (seq 5)");
+	CHECK(out.msg == MSG_RECOVERED || vm.state == ST_PAYOUT, "co bao phuc hoi");
+	{
+		vm_rec_t a, b;
+
+		memcpy(&a, &ee.mem[VM_REC_ADDR_A], sizeof(a));
+		memcpy(&b, &ee.mem[VM_REC_ADDR_B], sizeof(b));
+		CHECK(a.crc == vm_crc16(&a, sizeof(vm_rec_t) - 2) &&
+		      b.crc == vm_crc16(&b, sizeof(vm_rec_t) - 2), "ca hai ban hop le lai sau khoi dong");
+	}
+	reboot();
+	CHECK(out.msg != MSG_RECOVERED || out.msg_a != VM_RECOV_ONE_COPY, "lan khoi dong sau khong bao hong nua");
 	CHECK(vm.state == ST_PAYOUT && vm.rec.pending == 1, "ban truoc: con no 1 to -> tra tiep");
 	pay_all();
 	CHECK(vm.state == ST_IDLE, "xong");
@@ -557,6 +600,7 @@ int main(void)
 	RUN(t07_select_insufficient);
 	RUN(t08_buy_exact);
 	RUN(t09_buy_with_change);
+	RUN(t09b_buy_many_then_change);
 	RUN(t10_sold_out_keeps_credit);
 	RUN(t11_sold_out_no_credit);
 	RUN(t12_last_unit);

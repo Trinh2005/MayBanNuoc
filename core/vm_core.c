@@ -8,10 +8,11 @@
  *   T4  (mọi trạng thái) --COIN bị từ chối--> giữ nguyên, trả lại tờ tiền
  *   T5  IDLE/CREDIT/OOS --NUM: ô hết / lỗi / thiếu tiền--> giữ nguyên, báo
  *   T6  CREDIT   --NUM: ô bán được, đủ tiền--> VENDING   (ghi pha VEND trước)
- *   T7  VENDING  --DROP_OK, có tiền thối--> PAYOUT        (ghi trừ hàng + trừ tiền)
- *   T8  VENDING  --DROP_OK, không thối--> nghỉ
+ *   T7  VENDING  --DROP_OK, còn tiền--> CREDIT          (ghi trừ hàng + trừ tiền; mua tiếp được;
+ *                                                        máy hết sạch hàng thì -> PAYOUT thối ngay)
+ *   T8  VENDING  --DROP_OK, hết tiền--> nghỉ
  *   T9  VENDING  --hết giờ động cơ (kẹt)--> PAYOUT        (không trừ hàng, hoàn tiền, khoá ô)
- *   T10 CREDIT   --HỦY / 60 s không thao tác--> PAYOUT   (hoàn tiền)
+ *   T10 CREDIT   --OK (lấy tiền thối) / HỦY / 60 s không thao tác--> PAYOUT
  *   T11 CREDIT   --ADMIN / mở cửa--> PAYOUT              (hoàn tiền rồi mới vào bảo trì)
  *   T12 PAYOUT   --NOTE_OUT, còn tờ--> PAYOUT
  *   T13 PAYOUT   --NOTE_OUT, tờ cuối--> nghỉ
@@ -251,6 +252,9 @@ void vm_init(vm_t *vm, const vm_store_t *store, vm_out_t *o)
 		/* bản kia không hợp lệ: có thể là lần ghi bị mất điện giữa chừng */
 		if (!(va ? all_ff(&b, sizeof(b)) : all_ff(&a, sizeof(a)))) {
 			recov = VM_RECOV_ONE_COPY;
+			/* Ghi lại ngay: seq+1 rơi vào trang của bản hỏng -> hai bản lại hợp lệ,
+			 * thông báo chỉ hiện ở lần khởi động này. */
+			save(vm, o);
 		}
 	} else if (blank || !store) {
 		/* EEPROM mới tinh: máy vừa được nạp hàng đầy ở xưởng */
@@ -264,6 +268,7 @@ void vm_init(vm_t *vm, const vm_store_t *store, vm_out_t *o)
 		vm->rec.flags |= FL_DATA_LOST;
 		recov = VM_RECOV_CORRUPT;
 		save(vm, o);
+		save(vm, o);    /* ghi cả hai trang, xoá dữ liệu rác (vd. của chương trình khác) */
 	}
 
 	/* Phục hồi giao dịch dở dang */
@@ -430,27 +435,30 @@ static void on_select(vm_t *vm, uint8_t s, vm_out_t *o)
 
 static void on_drop_ok(vm_t *vm, vm_out_t *o)
 {
-	uint8_t s = vm->rec.jslot, change;
+	uint8_t s = vm->rec.jslot;
 
 	act(o, ACT_MOTOR_OFF, 0);
 	act(o, ACT_TIMER_STOP, TMR_MOTOR);
 
-	/* Pha 2 (commit): trừ hàng, trừ tiền, chuyển tiền thối thành số tờ phải trả */
+	/* Pha 2 (commit): trừ hàng, trừ tiền. Tiền còn lại GIỮ làm số dư: khách mua tiếp
+	 * được; chỉ thối khi khách nhấn OK (lấy tiền thối) / HỦY hoặc 60 s không thao tác. */
 	vm->rec.stock[s - 1]--;
 	vm->rec.sales[s - 1]++;
 	vm->rec.total_sold += vm->rec.jprice;
 	vm->rec.credit = (uint8_t)(vm->rec.credit - vm->rec.jprice);
-	change = vm->rec.credit;
-	vm->rec.pending = (uint8_t)(vm->rec.pending + change / VM_NOTE);
-	vm->rec.credit = 0;
-	vm->rec.phase = vm->rec.pending ? PH_PAYOUT : PH_NONE;
+	vm->rec.phase = PH_NONE;
 	save(vm, o);
 
 	act(o, ACT_BEEP_OK, 0);
-	msg(o, MSG_THANKS, change, s);
-	if (vm->rec.pending) {
+	msg(o, MSG_THANKS, vm->rec.credit, s);
+	if (vm->rec.credit && (vm_all_unavailable(vm) || vm->admin_req)) {
+		/* Bán món cuối cùng của cả máy, hoặc bảo trì đang chờ: không mua tiếp -> thối ngay */
 		vm->pay_reason = MSG_THANKS;
-		start_payout(vm, o);
+		refund_all(vm, o);
+		trans(vm, o, 7);
+	} else if (vm->rec.credit) {
+		vm->state = ST_CREDIT;
+		act(o, ACT_TIMER_START, TMR_IDLE);
 		trans(vm, o, 7);
 	} else {
 		go_rest(vm, o, true);
@@ -769,6 +777,11 @@ void vm_step(vm_t *vm, const vm_event_t *ev, vm_out_t *o)
 		case EV_NUM:
 			on_select(vm, ev->arg, o);
 			break;
+		case EV_OK:     /* lấy tiền thối: xong mua, trả hết số dư */
+			if (vm->state == ST_CREDIT) {
+				customer_refund(vm, o, MSG_CHANGE, 10);
+			}
+			break;
 		case EV_CANCEL:
 			if (vm->state == ST_CREDIT) {
 				customer_refund(vm, o, MSG_REFUND, 10);
@@ -966,7 +979,7 @@ int vm_msg_text(const vm_t *vm, const vm_out_t *o, char *buf, size_t len)
 
 	switch (o->msg) {
 	case MSG_WELCOME:      return snprintf(buf, len, "Moi dua tien (10k/20k/50k) va chon o 1-9");
-	case MSG_CREDIT:       return snprintf(buf, len, "Da nhan %uk. So du: %uk", b, a);
+	case MSG_CREDIT:       return snprintf(buf, len, "Da nhan %uk. So du %uk - chon o, E = thoi tien", b, a);
 	case MSG_REJ_INVALID:  return snprintf(buf, len, "Tien khong hop le - da tra lai");
 	case MSG_REJ_MAX:      return snprintf(buf, len, "Toi da %uk - da tra lai to %uk", VM_MAX_CREDIT, a);
 	case MSG_REJ_CHANGE:   return snprintf(buf, len, "Khong du tien thoi - vui long dua to 10k");
@@ -975,8 +988,9 @@ int vm_msg_text(const vm_t *vm, const vm_out_t *o, char *buf, size_t len)
 	case MSG_SLOT_FAULT:   return snprintf(buf, len, "O %u dang loi - chon o khac", a);
 	case MSG_NEED_MORE:    return snprintf(buf, len, "O %u: con thieu %uk", a, b);
 	case MSG_VENDING:      return snprintf(buf, len, "Dang nha san pham o %u...", a);
-	case MSG_THANKS:       return a ? snprintf(buf, len, "Cam on! Nhan san pham o %u, tien thoi %uk", b, a)
+	case MSG_THANKS:       return a ? snprintf(buf, len, "Lay SP o %u. Con %uk: mua tiep, E = thoi tien", b, a)
 				        : snprintf(buf, len, "Cam on! Nhan san pham o %u", b);
+	case MSG_CHANGE:       return snprintf(buf, len, "Tra tien thoi %uk - cam on quy khach", b);
 	case MSG_JAM_REFUND:   return snprintf(buf, len, "O %u bi ket - hoan lai %uk", a, b);
 	case MSG_REFUND:       return snprintf(buf, len, "Hoan lai %uk", b);
 	case MSG_TIMEOUT_REFUND: return snprintf(buf, len, "Qua 60 s khong chon - hoan lai %uk", b);

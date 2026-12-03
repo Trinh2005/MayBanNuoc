@@ -185,10 +185,10 @@ static void draw_admin(const struct ui_snap *s)
 	lcd_fill(0, 76, LCD_W, 180, C_BG);
 	if (s->state == ST_ADMIN_PIN || s->state == ST_ADMIN_LOCK) {
 		lcd_text(6, 90, "CHE DO BAO TRI", C_SEL, C_BG, 1);
-		lcd_text(6, 120, s->state == ST_ADMIN_LOCK ? "Bi khoa 30 giay" : "Nhap PIN (phim 1-9), OK", C_TEXT, C_BG, 1);
+		lcd_text(6, 120, s->state == ST_ADMIN_LOCK ? "Bi khoa 30 giay" : "Nhap PIN (phim 1-9), E = OK", C_TEXT, C_BG, 1);
 		snprintf(t, sizeof(t), "%.*s", s->pin_n, "****");
 		lcd_text(6, 150, t, C_WHITE, C_BG, 2);
-		lcd_text(6, 200, "HUY = xoa   BACK = thoat", C_DIM, C_BG, 1);
+		lcd_text(6, 200, "<- = xoa   B = thoat", C_DIM, C_BG, 1);
 		return;
 	}
 	lcd_text(6, 80, "BAO TRI - menu", C_SEL, C_BG, 1);

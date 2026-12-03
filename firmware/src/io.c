@@ -32,7 +32,7 @@ void out_heartbeat_toggle(void) { gpio_pin_toggle_dt(&led3); }
 /* ---------------------------------------------------------------- còi (PF8) */
 static const struct gpio_dt_spec buzzer = GPIO_DT_SPEC_GET(DT_PATH(zephyr_user), buzzer_gpios);
 static K_SEM_DEFINE(beep_sem, 0, 1);
-static volatile bool beep_ok;
+static volatile uint8_t beep_kind;   /* 0 = tích phím, 1 = tốt, 2 = lỗi */
 
 void buzzer_init(void)
 {
@@ -44,8 +44,19 @@ void buzzer_init(void)
 void buzzer_beep(bool ok)
 {
 	if (IS_ENABLED(CONFIG_VM_BUZZER)) {
-		beep_ok = ok;
+		beep_kind = ok ? 1 : 2;
 		k_sem_give(&beep_sem);
+	}
+}
+
+/* Tiếng "tích" ngắn khi một phím trên kit được chấp nhận */
+void buzzer_click(void)
+{
+	if (IS_ENABLED(CONFIG_VM_BUZZER)) {
+		if (k_sem_count_get(&beep_sem) == 0) {   /* không đè lên tiếng báo đang chờ */
+			beep_kind = 0;
+			k_sem_give(&beep_sem);
+		}
 	}
 }
 
@@ -68,7 +79,9 @@ static void thread_buzzer(void *a, void *b, void *c)
 		if (!gpio_is_ready_dt(&buzzer)) {
 			continue;
 		}
-		if (beep_ok) {
+		if (beep_kind == 0) {
+			tone(125, 15);         /* 4 kHz, 15 ms: tích phím */
+		} else if (beep_kind == 1) {
 			tone(250, 60);         /* 2 kHz, 60 ms */
 		} else {
 			tone(500, 120);        /* 1 kHz: hai tiếng trầm */

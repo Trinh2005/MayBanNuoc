@@ -26,19 +26,30 @@ Tuỳ chọn khi build (thêm sau `--`): `-DCONFIG_VM_LCD=n` tắt LCD, `-DCONFI
 `-DCONFIG_VM_DEMO_AT_BOOT=y` tự chạy demo, `-DCONFIG_VM_LCD_MADCTL=0x00 -DCONFIG_VM_LCD_INVERT=y` nếu LCD là ST7789.
 
 ## Phím
-Kit 4x4:
+Theo nhãn in trên kit:
 ```
-[1] [2] [3] [+10k]
-[4] [5] [6] [+20k]
-[7] [8] [9] [+50k]
-[ADMIN giữ 2s] [OK] [HỦY] [BACK]
+nhãn   1  2  3  ▲      chức năng   ô1  ô2  ô3  +10k
+       4  5  6  ▼                  ô4  ô5  ô6  +20k
+       7  8  9  ▶                  ô7  ô8  ô9  +50k
+       E  0  B  ◀                  OK/LẤY TIỀN THỐI  ADMIN(giữ 2 s)  BACK  HỦY/hoàn tiền
 ```
+**Mua nhiều món:** sau mỗi lần mua, tiền còn lại được giữ làm số dư để chọn tiếp (có thể đưa thêm tiền).
+Nhấn **E** (PC: `k`) để lấy tiền thối, hoặc ◀ (PC: `h`). Bỏ đi 60 s không thao tác thì máy tự thối.
+Bán món cuối cùng của cả máy hoặc đang chờ bảo trì thì thối ngay.
+
+Trên kit: mỗi lần nhấn **một** phím, nghe tiếng "tích" là máy đã nhận (chống dội 30 ms, giữ không lặp).
+Nhấn 2 phím cùng lúc bị bỏ qua. ADMIN (phím 0) phải giữ 2 s, buông sớm máy báo lỗi.
+
 PC: `1-9` ô, `a/b/c` = 10k/20k/50k, `x` tiền lạ, `k` OK, `h` HỦY, `q` BACK, `m` ADMIN, `o/l` mở/đóng cửa,
-`j`/`n` lần nhả hàng/tiền kế tiếp bị kẹt, `i` trạng thái, `g` nhật ký, `t` tự kiểm tra, `d` demo.
+`j`/`n` lần nhả hàng/tiền kế tiếp bị kẹt, `i` trạng thái, `g` nhật ký, `t` tự kiểm tra, `d` demo,
+`p` dò phím trên kit, `z` hai lần trong 3 s = xoá dữ liệu về mặc định (nạp đầy hàng) rồi khởi động lại. Gõ được cả chuỗi, ví dụ `b4` + Send = đưa 20k rồi chọn ô 4.
 Bảo trì: PIN mặc định **1234**.
 
 ## Lần đầu nạp kit – cần kiểm tra
-1. Nhấn lần lượt 16 phím: log `PHIM KIT n (hang h, cot c)` phải đúng vị trí. Sai: sửa `key_of_bit` trong `firmware/src/keypad.c`.
+1. Nhấn lần lượt 16 phím: log `PHIM KIT n (hang h, cot c)` phải đúng vị trí. Sai: gõ `p` trên Serial Monitor
+   (máy đang chờ, không có tiền) rồi nhấn lần lượt 16 phím theo vị trí trái→phải, trên→dưới. Máy tự lập bảng,
+   dùng ngay, lưu EEPROM (0x0200) và in dòng `key_of_bit[16] = {...}` để chép vào `firmware/src/keypad.c` nếu muốn.
+   Lệnh `i` cho biết đang dùng bảng "mac dinh" hay "da do (EEPROM)".
 2. Log `LCD: ID doc duoc 0x....`: 9341 = ILI9341 (mặc định), 85xx = ST7789 (đổi MADCTL/INVERT như trên).
    ID 0000/FFFF mà màn hình vẫn có: build thêm `-DCONFIG_VM_LCD_FORCE=y`.
 3. LED đồng hồ hiện sai: thử đổi `CONFIG_VM_LED7_SEG_ACTIVE_LOW`, `CONFIG_VM_LED7_DIG_ACTIVE_LOW`, `CONFIG_VM_LED7_SEG_FIRST`.
